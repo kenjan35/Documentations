@@ -207,6 +207,7 @@ K3s Server
 Tu n'as pas besoin d'installer chacun de ces composants manuellement.
 
 ### 3. Comprendre la commande d'installation
+L'installation se fait directement dans les machines virtuelles, pas sur ton ordinateur hôte.
 La commande officielle d'installation de K3s ressemble à ceci :
 
 ```
@@ -249,7 +250,51 @@ Nous voulons que ton serveur utilise cette adresse :
 
 Nous allons également lui demander d'utiliser cette adresse comme endpoint d'enregistrement des agents.
 
-La commande :
+1. Préparer les deux machines
+Depuis ton ordinateur hôte, démarre les VM :
+```
+vagrant up
+```
+
+Connecte-toi au serveur :
+```
+vagrant ssh Server
+```
+
+
+Vérifie que tu as accès à Internet :
+```
+ping -c 3 google.com
+```
+
+
+Fais également cette vérification sur ServerWorker :
+```
+vagrant ssh ServerWorker
+```
+
+
+K3s doit pouvoir télécharger ses composants et les deux machines doivent pouvoir communiquer sur leur réseau privé.
+
+Important : dans ton Vagrantfile, tu avais configuré 512 Mo de RAM par machine. C'est très limité pour K3s. Si ton ordinateur le permet, prévois plutôt 2 Go pour Server et 1 Go pour ServerWorker.
+
+2. Installer K3s sur Server (mode server)
+
+Connecte-toi à la première VM :
+```
+vagrant ssh Server
+```
+
+
+Vérifie son adresse IP :
+```
+ip addr
+```
+
+
+Tu dois retrouver 192.168.56.110 sur l'interface du réseau privé Vagrant.
+
+Ensuite, lance l'installation avec la commande :
 ```bash
 curl -sfL https://get.k3s.io | \
   INSTALL_K3S_EXEC="server --node-ip=192.168.56.110 --advertise-address=192.168.56.110" \
